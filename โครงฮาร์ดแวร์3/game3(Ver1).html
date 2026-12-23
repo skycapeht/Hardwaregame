@@ -1,0 +1,1476 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hardware Mystery Quiz</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --blue: #4E98B8;
+    --light-blue: #84BAC9;
+    --pale: #EAF6F9;
+    --dark: #28566D;
+    --white: #FFFFFF;
+}
+
+body {
+    font-family: 'Kanit', sans-serif;
+    min-height: 100vh;
+    color: var(--dark);
+    background:
+        radial-gradient(circle at 15% 15%, #ffffff 0%, transparent 25%),
+        radial-gradient(circle at 85% 80%, #d2edf4 0%, transparent 30%),
+        linear-gradient(135deg, #EAF6F9, #84BAC9, #4E98B8);
+    overflow-x: hidden;
+}
+
+/* พื้นหลังประกายแสง */
+.sparkles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.sparkles span {
+    position: absolute;
+    color: white;
+    opacity: 0.7;
+    animation: sparkle 4s infinite ease-in-out;
+}
+
+.sparkles span:nth-child(1) {top: 10%; left: 10%; font-size: 25px;}
+.sparkles span:nth-child(2) {top: 25%; left: 85%; font-size: 18px; animation-delay: 1s;}
+.sparkles span:nth-child(3) {top: 75%; left: 15%; font-size: 20px; animation-delay: 2s;}
+.sparkles span:nth-child(4) {top: 85%; left: 90%; font-size: 27px; animation-delay: .5s;}
+.sparkles span:nth-child(5) {top: 50%; left: 50%; font-size: 15px; animation-delay: 1.5s;}
+
+@keyframes sparkle {
+    0%, 100% {opacity: .25; transform: scale(.7) rotate(0deg);}
+    50% {opacity: 1; transform: scale(1.3) rotate(180deg);}
+}
+
+/* หัวข้อ */
+.game-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 6vw, 55px);
+    letter-spacing: 2px;
+    color: white;
+    text-shadow: 0 4px 15px rgba(36, 94, 120, .4);
+    animation: floating 3s ease-in-out infinite;
+}
+
+@keyframes floating {
+    0%, 100% {transform: translateY(0);}
+    50% {transform: translateY(-12px);}
+}
+
+.subtitle {
+    color: #f5fdff;
+    letter-spacing: 3px;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+/* หน้าหลักและหน้าต่างเกม */
+.screen {
+    display: none;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    min-height: 100vh;
+    padding: 35px 15px;
+    align-items: center;
+    justify-content: center;
+}
+
+.screen.active {
+    display: flex;
+}
+
+.container {
+    width: 100%;
+    max-width: 850px;
+    padding: 35px;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 28px;
+    background: rgba(255,255,255,.82);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 15px 50px rgba(38, 93, 115, .22);
+    text-align: center;
+}
+
+.home-icon {
+    font-size: 55px;
+    margin-bottom: 15px;
+    animation: floating 3s infinite;
+}
+
+.description {
+    margin: 18px auto 25px;
+    line-height: 1.9;
+    color: #55788A;
+    max-width: 600px;
+}
+
+.section-title {
+    font-size: 19px;
+    margin-bottom: 15px;
+    color: var(--dark);
+}
+
+.mode-area {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin: 25px 0;
+}
+
+.mode-card {
+    border: 1px solid #b9dce6;
+    border-radius: 20px;
+    padding: 23px 12px;
+    background: linear-gradient(145deg, white, #EAF6F9);
+    box-shadow: 0 7px 20px rgba(78,152,184,.13);
+    transition: .3s;
+}
+
+.mode-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 12px 25px rgba(78,152,184,.3);
+}
+
+.mode-icon {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.mode-card h3 {
+    color: var(--blue);
+    margin-bottom: 6px;
+}
+
+.mode-card p {
+    font-size: 13px;
+    color: #7896A5;
+    margin-bottom: 15px;
+}
+
+/* ปุ่ม */
+button {
+    font-family: 'Kanit', sans-serif;
+    cursor: pointer;
+    border: none;
+    transition: .25s;
+}
+
+.btn {
+    padding: 11px 25px;
+    border-radius: 30px;
+    color: white;
+    font-size: 15px;
+    background: linear-gradient(135deg, #4E98B8, #84BAC9);
+    box-shadow: 0 5px 15px rgba(78,152,184,.3);
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(78,152,184,.4);
+}
+
+.btn-light {
+    background: white;
+    color: var(--blue);
+    border: 1px solid #A9D0DC;
+    box-shadow: none;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #D77D91, #E9A4B2);
+}
+
+/* กฎกติกา */
+.rules {
+    background: #F1F9FB;
+    border-radius: 18px;
+    padding: 18px 22px;
+    text-align: left;
+    line-height: 2;
+    font-size: 14px;
+    color: #58798A;
+    margin-top: 20px;
+}
+
+/* แถบข้อมูลระหว่างเล่น */
+.game-container {
+    max-width: 850px;
+}
+
+.game-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.game-info {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.info-pill {
+    background: #EAF6F9;
+    padding: 8px 16px;
+    border-radius: 25px;
+    font-size: 14px;
+    color: var(--dark);
+}
+
+.menu-btn {
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    background: white;
+    color: var(--blue);
+    font-size: 21px;
+    box-shadow: 0 3px 12px #b7d9e4;
+}
+
+.progress-bg {
+    height: 9px;
+    background: #DDEDF2;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4E98B8, #84BAC9);
+    border-radius: 20px;
+    transition: .4s;
+}
+
+.question-title {
+    font-size: 23px;
+    margin: 15px 0;
+    color: var(--dark);
+}
+
+.image-box {
+    width: 100%;
+    max-width: 430px;
+    height: 250px;
+    margin: 20px auto;
+    border: 2px dashed #A4CBD8;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #F8FCFD, #E6F3F7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.image-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: none;
+}
+
+.image-placeholder {
+    color: #91B7C6;
+    font-size: 15px;
+    line-height: 2;
+}
+
+.choices {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 13px;
+    max-width: 650px;
+    margin: 20px auto;
+}
+
+.choice-btn {
+    padding: 15px 10px;
+    background: white;
+    border: 1px solid #BCDDE6;
+    border-radius: 14px;
+    color: #416D80;
+    font-size: 15px;
+    min-height: 55px;
+}
+
+.choice-btn:hover:not(:disabled) {
+    background: #E7F5F8;
+    border-color: var(--blue);
+    transform: translateY(-3px);
+}
+
+.choice-btn:disabled {
+    cursor: default;
+    opacity: .8;
+}
+
+.choice-btn.correct {
+    background: #DDF4E8;
+    border: 2px solid #62B88B;
+    color: #28764D;
+}
+
+.choice-btn.wrong {
+    background: #FBE6EB;
+    border: 2px solid #DC8498;
+    color: #B34F68;
+}
+
+.feedback {
+    min-height: 32px;
+    font-size: 17px;
+    font-weight: 500;
+    margin: 12px;
+}
+
+.feedback.good {color: #31966A;}
+.feedback.bad {color: #CF667E;}
+
+.next-area {
+    margin-top: 15px;
+    min-height: 48px;
+}
+
+/* หัวใจ */
+.hearts {
+    color: #E27891;
+    font-size: 20px;
+    letter-spacing: 3px;
+}
+
+/* หน้าต่าง Popup */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(35, 76, 96, .55);
+    backdrop-filter: blur(7px);
+    z-index: 10;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-box {
+    background: white;
+    width: 100%;
+    max-width: 420px;
+    padding: 32px 25px;
+    text-align: center;
+    border-radius: 25px;
+    box-shadow: 0 15px 50px rgba(0,0,0,.2);
+    animation: pop .3s ease;
+}
+
+@keyframes pop {
+    from {transform: scale(.8); opacity: 0;}
+    to {transform: scale(1); opacity: 1;}
+}
+
+.modal-box h2 {
+    color: var(--blue);
+    margin-bottom: 12px;
+}
+
+.modal-box p {
+    color: #6C8997;
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* หน้าสรุป */
+.result-icon {
+    font-size: 55px;
+    margin: 10px;
+}
+
+.score {
+    font-size: 52px;
+    font-weight: 700;
+    color: var(--blue);
+    margin: 10px;
+}
+
+.result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.result-card {
+    padding: 15px 5px;
+    border-radius: 15px;
+    background: #EDF7FA;
+}
+
+.result-card strong {
+    display: block;
+    font-size: 23px;
+    color: var(--blue);
+}
+
+.result-card small {
+    font-size: 12px;
+    color: #7896A5;
+}
+
+.review {
+    text-align: left;
+    margin: 20px 0;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.review-item {
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: #F1F8FA;
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.review-item.correct-review {
+    border-left: 4px solid #62B88B;
+}
+
+.review-item.wrong-review {
+    border-left: 4px solid #DC8498;
+}
+
+.result-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+@media(max-width: 550px) {
+    .container {padding: 23px 15px;}
+    .mode-area {grid-template-columns: 1fr;}
+    .choices {grid-template-columns: 1fr;}
+    .game-top {justify-content: center;}
+    .image-box {height: 210px;}
+    .question-title {font-size: 19px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="sparkles">
+    <span>✧</span>
+    <span>✦</span>
+    <span>✧</span>
+    <span>✦</span>
+    <span>✧</span>
+</div>
+
+<!-- =========================
+     หน้าแรก HOME
+========================== -->
+
+<section id="homeScreen" class="screen active">
+<div class="container">
+
+    <div class="home-icon">👩‍💻</div>
+
+    <h1 class="game-title">เกมทายรูปอุปกรณ์ฮาร์ดแวร์</h1>
+    <p class="subtitle">THE HARDWARE QUIZ CHALLENGE</p>
+
+    <p class="description">
+        ✨มาทดสอบความรู้เกี่ยวกับอุปกรณ์คอมพิวเตอร์✨<br>
+           ผ่านภาพปริศนาที่ต้องหาคำตอบให้เจอ <br>
+        
+    </p>
+
+    <h3 class="section-title">🩵เลือกระดับความยาก 🩵</h3>
+
+    <div class="mode-area">
+
+        <div class="mode-card">
+            <div class="mode-icon">🌷</div>
+            <h3>EASY MODE</h3>
+            <p>10 Questions | ไม่มีจำกัดหัวใจ</p>
+            <button class="btn" onclick="startGame('easy')">
+                เริ่มโหมดง่าย
+            </button>
+        </div>
+
+        <div class="mode-card">
+            <div class="mode-icon">👑</div>
+            <h3>HARD MODE</h3>
+            <p>10 Questions | 3 Hearts ❤️</p>
+            <button class="btn" onclick="startGame('hard')">
+                เริ่มโหมดยาก
+            </button>
+        </div>
+
+    </div>
+
+    <div class="rules">
+        <h3>📖 กฎกติกาการเล่น</h3>
+        1. เลือกโหมดที่ต้องการเล่นก่อนเริ่มเกม<br>
+        2. เกมจะสุ่มคำถามทั้งหมด 10 ข้อ โดยไม่ซ้ำกันในแต่ละรอบ<br>
+        3. แต่ละข้อจะมีภาพอุปกรณ์ฮาร์ดแวร์และตัวเลือก 4 ตัวเลือก<br>
+        4. ตอบถูกได้รับ 1 คะแนน ตอบผิดไม่ได้รับคะแนน<br>
+        5. โหมดยากมีหัวใจ 3 ดวง หากตอบผิด 3 ครั้ง เกมจะจบทันที<br>
+        6. เมื่อเล่นจบจะแสดงคะแนน เวลา และรายการคำตอบทั้งหมด<br>
+        7. สามารถกดปุ่มเมนูระหว่างเล่นเพื่อพักเกมหรือกลับหน้าหลักได้
+    </div>
+
+    <p style="margin-top:20px;color:#91B7C6;font-size:12px;">
+        ✧ THINK • GUESS • DISCOVER • LEARN ✧
+    </p>
+
+</div>
+</section>
+
+
+<!-- =========================
+     หน้าเล่นเกม GAME
+========================== -->
+
+<section id="gameScreen" class="screen">
+<div class="container game-container">
+
+    <div class="game-top">
+
+        <div class="game-info">
+            <div class="info-pill" id="modeDisplay"> 🟢EASY MODE</div>
+            <div class="info-pill" id="questionDisplay">ข้อ 1 / 10</div>
+            <div class="info-pill">⭐ <span id="scoreDisplay">0</span> คะแนน</div>
+            <div class="info-pill" id="heartDisplay" style="display:none;">
+                <span class="hearts" id="hearts">❤️❤️❤️</span>
+            </div>
+            <div class="info-pill">⏱ <span id="timer">00:00</span></div>
+        </div>
+
+        <button class="menu-btn" onclick="openMenu()" title="เมนู">
+            ☰
+        </button>
+
+    </div>
+
+    <div class="progress-bg">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <h2 class="question-title">
+        ✦ ภาพนี้คืออุปกรณ์ฮาร์ดแวร์อะไร? ✦
+    </h2>
+
+    <!-- ช่องสำหรับใส่รูปภาพ -->
+    <div class="image-box">
+
+        <img id="questionImage" src="" alt="Hardware Image">
+
+        <div id="imagePlaceholder" class="image-placeholder">
+            <div style="font-size:50px;">🖼️</div>
+            <div>พื้นที่สำหรับแสดงภาพอุปกรณ์ฮาร์ดแวร์</div>
+            <small>กรุณาเพิ่มชื่อไฟล์รูปภาพใน JavaScript</small>
+        </div>
+
+    </div>
+
+    <h3 style="font-size:16px;color:#7395A5;">
+        เลือกคำตอบที่ถูกต้องเพียง 1 ข้อ
+    </h3>
+
+    <div class="choices" id="choices"></div>
+
+    <div id="feedback" class="feedback"></div>
+
+    <div class="next-area">
+        <button id="nextBtn" class="btn" style="display:none;"
+            onclick="nextQuestion()">
+            ข้อถัดไป ➜
+        </button>
+    </div>
+
+</div>
+</section>
+
+
+<!-- =========================
+     หน้าสรุปผล RESULT
+========================== -->
+
+<section id="resultScreen" class="screen">
+<div class="container">
+
+    <div class="result-icon" id="resultIcon">🏆</div>
+
+    <h1 class="game-title" style="font-size:35px;color:#4E98B8;">
+        GAME COMPLETED
+    </h1>
+
+    <p id="resultMessage" style="margin:10px;color:#7896A5;">
+        สรุปผลการเล่นเกม
+    </p>
+
+    <div class="score">
+        <span id="finalScore">0</span><span style="font-size:25px;"> / 10</span>
+    </div>
+
+    <p style="color:#7896A5;">คะแนนที่คุณได้รับ</p>
+
+    <div class="result-grid">
+
+        <div class="result-card">
+            <strong id="correctCount">0</strong>
+            <small>ข้อที่ตอบถูก ✓</small>
+        </div>
+
+        <div class="result-card">
+            <strong id="wrongCount">0</strong>
+            <small>ข้อที่ตอบผิด ✕</small>
+        </div>
+
+        <div class="result-card">
+            <strong id="finalTime">00:00</strong>
+            <small>เวลาที่ใช้ ⏱</small>
+        </div>
+
+    </div>
+
+    <h3 style="text-align:left;color:#4E98B8;margin-top:20px;">
+        📋 รายละเอียดคำตอบ
+    </h3>
+
+    <div id="reviewList" class="review"></div>
+
+    <div class="result-buttons">
+        <button class="btn" onclick="restartGame()">
+            ↻ เริ่มเล่นใหม่
+        </button>
+
+        <button class="btn btn-light" onclick="goHome()">
+            🏠 กลับหน้าหลัก
+        </button>
+    </div>
+
+</div>
+</section>
+
+
+<!-- =========================
+     POPUP MENU
+========================== -->
+
+<div class="modal" id="menuModal">
+<div class="modal-box">
+
+    <div style="font-size:40px;">⚙️</div>
+    <h2>GAME MENU</h2>
+    <p>คุณต้องการทำอะไรต่อ?</p>
+
+    <div class="modal-actions">
+
+        <button class="btn" onclick="resumeGame()">
+            ▶ เล่นต่อ
+        </button>
+
+        <button class="btn btn-light" onclick="goHome()">
+            🏠 หน้าหลัก
+        </button>
+
+    </div>
+</div>
+</div>
+
+
+<!-- =========================
+     POPUP PAUSE
+========================== -->
+
+<div class="modal" id="pauseModal">
+<div class="modal-box">
+
+    <div style="font-size:45px;">⏸️</div>
+    <h2>GAME PAUSED</h2>
+    <p>เกมหยุดชั่วคราวแล้ว<br>พักสักครู่แล้วกลับมาเล่นต่อได้เลย</p>
+
+    <button class="btn" onclick="resumeGame()">
+        ▶ เล่นต่อ
+    </button>
+
+    <button class="btn btn-light" onclick="openMenu()">
+        ☰ เมนู
+    </button>
+
+</div>
+</div>
+
+
+<!-- =========================
+     POPUP HARD GAME OVER
+========================== -->
+
+<div class="modal" id="hardOverModal">
+<div class="modal-box">
+
+    <div style="font-size:50px;">💔</div>
+    <h2>GAME OVER</h2>
+    <p>
+        คุณใช้หัวใจครบทั้ง 3 ดวงแล้ว<br>
+        เกมสิ้นสุดลงแล้ว!
+    </p>
+
+    <div class="modal-actions">
+        <button class="btn" onclick="restartGame()">
+            ↻ เริ่มใหม่
+        </button>
+
+        <button class="btn btn-light" onclick="goHome()">
+            🏠 หน้าหลัก
+        </button>
+    </div>
+
+</div>
+</div>
+
+
+<script>
+
+/* =====================================
+   1. ฐานข้อมูล EASY MODE จำนวน 10 ข้อ
+===================================== */
+
+const easyQuestions = [
+
+    {
+        name: "ข้อ 1",
+        answer: "การ์ดจอ",  // TODO: ใส่คำตอบที่ถูกต้องเอง
+        image: "การ์ดจอ.png",   // TODO: ใส่ชื่อไฟล์ภาพเอง
+        choices: ["CPU", "RAM", "SSD", "การ์ดจอ"]
+    },
+
+    {
+        name: "ข้อ 2",
+        answer: "เครื่องพิมพ์",
+        image: "เครื่องพิมพ์.png",
+        choices: ["การ์ดจับภาพ", "เครื่องพิมพ์", "Mouse", "Printer"]
+    },
+
+    {
+        name: "ข้อ 3",
+        answer: "จอยเกม",
+        image: "จอยเกม.png",
+        choices: ["Hard Disk", "จอยเกม", "Memory Card", "DVD"]
+    },
+
+    {
+        name: "ข้อ 4",
+        answer: "ซีพียู",
+        image: "ซีพียู.png",
+        choices: ["ซีพียู", "Sound Card", "การ์ดอ่านหน่วยความจำ", "Graphics Card"]
+    },
+
+    {
+        name: "ข้อ 5",
+        answer: "พาวเวอร์ซัพพลาย",
+        image: "พาวเวอร์ซัพพลาย.png",
+        choices: ["CPU Fan", "Speaker", "พาวเวอร์ซัพพลาย", "เครื่องสำรองไฟ"]
+    },
+
+    {
+        name: "ข้อ 6",
+        answer: "เมนบอร์ด",
+        image: "เมนบอร์ด.png",
+        choices: ["แบตเตอรี่", "Modem", "เมนบอร์ด", "Hub"]
+    },
+
+    {
+        name: "ข้อ 7",
+        answer: "หูฟัง",
+        image: "หูฟัง.png",
+        choices: ["Power Supply", "RAM", "หูฟัง", "SSD"]
+    },
+
+    {
+        name: "ข้อ 8",
+        answer: "ไมโครโฟน",
+        image: "ไมโครโฟน.png",
+        choices: ["โมดูล", "Scanner", "Mouse", "ไมโครโฟน"]
+    },
+
+    {
+        name: "ข้อ 9",
+        answer: "แรม",
+        image: "แรม.png",
+        choices: ["Graphics Card", "Sound Card", "Network Card", "แรม"]
+    },
+
+    {
+        name: "ข้อ 10",
+        answer: "ลำโพง",
+        image: "ลำโพง.png",
+        choices: ["ฮีตซิงก์", "ลำโพง", "Speaker", "Microphone"]
+    }
+
+];
+
+
+/* =====================================
+   2. ฐานข้อมูล HARD MODE จำนวน 10 ข้อ
+===================================== */
+
+const hardQuestions = [
+
+    {
+        name: "ข้อ 1",
+        answer: "",
+        image: "",
+        choices: ["อุปกรณ์ A", "อุปกรณ์ B", "อุปกรณ์ C", "อุปกรณ์ D"]
+    },
+
+    {
+        name: "ข้อ 2",
+        answer: "",
+        image: "",
+        choices: ["อุปกรณ์ E", "อุปกรณ์ F", "อุปกรณ์ G", "อุปกรณ์ H"]
+    },
+
+    {
+        name: "ข้อ 3",
+        answer: "",
+        image: "",
+        choices: ["อุปกรณ์ I", "อุปกรณ์ J", "อุปกรณ์ K", "อุปกรณ์ L"]
+    },
+
+    {
+        name: "ข้อ 4",
+        answer: "",
+        image: "",
+        choices: ["อุปกรณ์ M", "อุปกรณ์ N", "อุปกรณ์ O", "อุปกรณ์ P"]
+    },
+
+    {
+        name: "ข้อ 5",
+        answer: "",
+        image: "",
+        choices: ["อุปกรณ์ Q", "อุปกรณ์ R", "อุปกรณ์ S", "อุปกรณ์ T"]
+    },
+
+    {
+        name: "ข้อ 6",
+        answer: "",
+        image: "",
+        choices: ["อุปกรณ์ U", "อุปกรณ์ V", "อุปกรณ์ W", "อุปกรณ์ X"]
+    },
+
+    {
+        name: "ข้อ 7",
+        answer: "",
+        image: "",
+        choices: ["อุปกรณ์ Y", "อุปกรณ์ Z", "อุปกรณ์ AA", "อุปกรณ์ AB"]
+    },
+
+    {
+        name: "ข้อ 8",
+        answer: "",
+        image: "",
+        choices: ["อุปกรณ์ AC", "อุปกรณ์ AD", "อุปกรณ์ AE", "อุปกรณ์ AF"]
+    },
+
+    {
+        name: "ข้อ 9",
+        answer: "",
+        image: "",
+        choices: ["อุปกรณ์ AG", "อุปกรณ์ AH", "อุปกรณ์ AI", "อุปกรณ์ AJ"]
+    },
+
+    {
+        name: "ข้อ 10",
+        answer: "",
+        image: "",
+        choices: ["อุปกรณ์ AK", "อุปกรณ์ AL", "อุปกรณ์ AM", "อุปกรณ์ AN"]
+    }
+
+];
+
+
+/* =====================================
+   3. ตัวแปรควบคุมเกม
+===================================== */
+
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let hearts = 3;
+let mode = "easy";
+
+let startTime = 0;
+let elapsedTime = 0;
+let timerInterval = null;
+
+let answered = false;
+let gameFinished = false;
+let isPaused = false;
+
+let answerHistory = [];
+
+
+/* =====================================
+   4. ฟังก์ชันสุ่มคำถาม
+===================================== */
+
+function shuffleArray(array) {
+
+    let newArray = [...array];
+
+    for (let i = newArray.length - 1; i > 0; i--) {
+
+        let j = Math.floor(Math.random() * (i + 1));
+
+        [newArray[i], newArray[j]] =
+        [newArray[j], newArray[i]];
+
+    }
+
+    return newArray;
+}
+
+
+/* =====================================
+   5. เริ่มเกม
+===================================== */
+
+function startGame(selectedMode) {
+
+    mode = selectedMode;
+
+    currentQuestions = shuffleArray(
+        mode === "easy" ? easyQuestions : hardQuestions
+    );
+
+    currentIndex = 0;
+    score = 0;
+    hearts = 3;
+    elapsedTime = 0;
+
+    answered = false;
+    gameFinished = false;
+    isPaused = false;
+
+    answerHistory = [];
+
+    closeAllModals();
+
+    showScreen("gameScreen");
+
+    document.getElementById("modeDisplay").innerText =
+        mode === "easy" ? "🌷 EASY MODE" : "👑 HARD MODE";
+
+    document.getElementById("heartDisplay").style.display =
+        mode === "hard" ? "block" : "none";
+
+    updateScore();
+    updateHearts();
+
+    startTimer();
+
+    showQuestion();
+
+}
+
+
+/* =====================================
+   6. แสดงคำถาม
+===================================== */
+
+function showQuestion() {
+
+    if (currentIndex >= 10) {
+        finishGame();
+        return;
+    }
+
+    answered = false;
+
+    let question = currentQuestions[currentIndex];
+
+    document.getElementById("questionDisplay").innerText =
+        `ข้อ ${currentIndex + 1} / 10`;
+
+    document.getElementById("progressFill").style.width =
+        ((currentIndex) / 10 * 100) + "%";
+
+    document.getElementById("feedback").innerText = "";
+    document.getElementById("feedback").className = "feedback";
+
+    document.getElementById("nextBtn").style.display = "none";
+
+
+    /* แสดงภาพ */
+
+    let img = document.getElementById("questionImage");
+    let placeholder = document.getElementById("imagePlaceholder");
+
+    img.onerror = function() {
+        img.style.display = "none";
+        placeholder.style.display = "block";
+    };
+
+    if (question.image.trim() !== "") {
+
+        img.src = question.image;
+        img.style.display = "block";
+        placeholder.style.display = "none";
+
+    } else {
+
+        img.removeAttribute("src");
+        img.style.display = "none";
+        placeholder.style.display = "block";
+
+    }
+
+
+    /* สุ่มลำดับ Choice ใหม่ทุกข้อ */
+
+    let choices = shuffleArray(question.choices);
+
+    let choiceContainer = document.getElementById("choices");
+
+    choiceContainer.innerHTML = "";
+
+    choices.forEach(function(choice, index) {
+
+        let button = document.createElement("button");
+
+        button.className = "choice-btn";
+
+        button.innerText =
+            `${String.fromCharCode(65 + index)}. ${choice}`;
+
+        button.onclick = function() {
+            checkAnswer(choice, button);
+        };
+
+        choiceContainer.appendChild(button);
+
+    });
+
+    updateScore();
+    updateHearts();
+
+}
+
+
+/* =====================================
+   7. ตรวจสอบคำตอบ
+===================================== */
+
+function checkAnswer(selectedAnswer, selectedButton) {
+
+    if (answered || gameFinished || isPaused) return;
+
+    let question = currentQuestions[currentIndex];
+
+    // ป้องกันการนับคะแนน หากยังไม่ได้ใส่เฉลย
+    if (!question.answer || !question.answer.trim()) {
+
+        alert(
+            "กรุณากำหนดคำตอบที่ถูกต้องใน answer ของข้อนี้ก่อนเล่นเกม"
+        );
+
+        return;
+    }
+
+    answered = true;
+
+    let isCorrect = selectedAnswer === question.answer;
+
+    let feedback = document.getElementById("feedback");
+
+    let allButtons = document.querySelectorAll(".choice-btn");
+
+    allButtons.forEach(function(button) {
+
+        button.disabled = true;
+
+        // แสดงตัวเลือกที่เป็นคำตอบถูกต้อง
+        let buttonAnswer = button.innerText.substring(3);
+
+        if (buttonAnswer === question.answer) {
+            button.classList.add("correct");
+        }
+
+    });
+
+
+    if (isCorrect) {
+
+        score++;
+
+        selectedButton.classList.add("correct");
+
+        feedback.innerText = "✓ ถูกต้อง! คุณได้รับ 1 คะแนน";
+        feedback.className = "feedback good";
+
+    } else {
+
+        selectedButton.classList.add("wrong");
+
+        feedback.innerText = "✕ ผิด! คุณไม่ได้รับคะแนน";
+        feedback.className = "feedback bad";
+
+        if (mode === "hard") {
+
+            hearts--;
+
+            updateHearts();
+
+        }
+
+    }
+
+
+    // เก็บประวัติคำตอบ
+
+    answerHistory.push({
+
+        number: currentIndex + 1,
+
+        question: question.name,
+
+        selected: selectedAnswer,
+
+        correctAnswer: question.answer,
+
+        isCorrect: isCorrect
+
+    });
+
+
+    updateScore();
+
+    if (mode === "hard" && hearts <= 0) {
+
+        document.getElementById("nextBtn").style.display = "none";
+
+        setTimeout(function() {
+
+            finishGame(true);
+
+        }, 900);
+
+        return;
+
+    }
+
+    document.getElementById("nextBtn").style.display = "inline-block";
+
+}
+
+
+/* =====================================
+   8. ไปข้อถัดไป
+===================================== */
+
+function nextQuestion() {
+
+    if (!answered) return;
+
+    currentIndex++;
+
+    if (currentIndex >= 10) {
+
+        finishGame();
+
+    } else {
+
+        showQuestion();
+
+    }
+
+}
+
+
+/* =====================================
+   9. ระบบคะแนน
+===================================== */
+
+function updateScore() {
+
+    document.getElementById("scoreDisplay").innerText = score;
+
+}
+
+
+/* =====================================
+   10. ระบบหัวใจ
+===================================== */
+
+function updateHearts() {
+
+    document.getElementById("hearts").innerText =
+        "❤️".repeat(hearts) + "🖤".repeat(3 - hearts);
+
+}
+
+
+/* =====================================
+   11. ระบบจับเวลา
+===================================== */
+
+function startTimer() {
+
+    clearInterval(timerInterval);
+
+    startTime = Date.now() - elapsedTime * 1000;
+
+    timerInterval = setInterval(function() {
+
+        if (isPaused || gameFinished) return;
+
+        elapsedTime = Math.floor(
+            (Date.now() - startTime) / 1000
+        );
+
+        document.getElementById("timer").innerText =
+            formatTime(elapsedTime);
+
+    }, 1000);
+
+}
+
+
+function formatTime(seconds) {
+
+    let minutes = Math.floor(seconds / 60);
+
+    let remainingSeconds = seconds % 60;
+
+    return String(minutes).padStart(2, "0") + ":" +
+           String(remainingSeconds).padStart(2, "0");
+
+}
+
+
+/* =====================================
+   12. จบเกมและสรุปผล
+===================================== */
+
+function finishGame(lost = false) {
+
+    gameFinished = true;
+
+    clearInterval(timerInterval);
+
+    document.getElementById("progressFill").style.width =
+        ((currentIndex + (lost ? 0 : 1)) / 10 * 100) + "%";
+
+    let correct = answerHistory.filter(
+        item => item.isCorrect
+    ).length;
+
+    let wrong = answerHistory.filter(
+        item => !item.isCorrect
+    ).length;
+
+    document.getElementById("finalScore").innerText = score;
+
+    document.getElementById("correctCount").innerText = correct;
+
+    document.getElementById("wrongCount").innerText = wrong;
+
+    document.getElementById("finalTime").innerText =
+        formatTime(elapsedTime);
+
+
+    document.getElementById("resultIcon").innerText =
+        lost ? "💔" : (score >= 8 ? "🏆" : "✨");
+
+    document.getElementById("resultMessage").innerText =
+        lost
+        ? "คุณใช้หัวใจครบ 3 ดวง เกมจบก่อนครบ 10 ข้อ"
+        : "คุณเล่นครบทั้ง 10 ข้อแล้ว!";
+
+
+    // แสดงรายละเอียดคำตอบ
+
+    let reviewList = document.getElementById("reviewList");
+
+    reviewList.innerHTML = "";
+
+    answerHistory.forEach(function(item) {
+
+        let div = document.createElement("div");
+
+        div.className = "review-item " +
+            (item.isCorrect ? "correct-review" : "wrong-review");
+
+        div.innerHTML = `
+            <strong>${item.isCorrect ? "✓" : "✕"} ข้อ ${item.number}</strong><br>
+            คำตอบของคุณ: ${escapeHTML(item.selected)}<br>
+            เฉลย: ${escapeHTML(item.correctAnswer)}
+        `;
+
+        reviewList.appendChild(div);
+
+    });
+
+
+    showScreen("resultScreen");
+
+}
+
+
+/* ป้องกันการแสดงข้อความ HTML จากตัวเลือก */
+function escapeHTML(text) {
+
+    return String(text).replace(/[&<>"']/g, function(char) {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+
+    });
+
+}
+
+
+/* =====================================
+   13. เมนูระหว่างเล่น
+===================================== */
+
+function openMenu() {
+
+    if (gameFinished) return;
+
+    isPaused = true;
+
+    document.getElementById("menuModal").classList.add("show");
+
+}
+
+
+function resumeGame() {
+
+    isPaused = false;
+
+    closeAllModals();
+
+}
+
+
+function pauseGame() {
+
+    isPaused = true;
+
+    document.getElementById("pauseModal").classList.add("show");
+
+}
+
+
+function closeAllModals() {
+
+    document.querySelectorAll(".modal").forEach(function(modal) {
+
+        modal.classList.remove("show");
+
+    });
+
+}
+
+
+/* =====================================
+   14. กลับหน้าหลัก
+===================================== */
+
+function goHome() {
+
+    clearInterval(timerInterval);
+
+    gameFinished = true;
+    isPaused = false;
+
+    closeAllModals();
+
+    showScreen("homeScreen");
+
+}
+
+
+/* =====================================
+   15. เริ่มเกมใหม่
+===================================== */
+
+function restartGame() {
+
+    startGame(mode);
+
+}
+
+
+/* =====================================
+   16. เปลี่ยนหน้าจอ
+===================================== */
+
+function showScreen(screenID) {
+
+    document.querySelectorAll(".screen").forEach(function(screen) {
+
+        screen.classList.remove("active");
+
+    });
+
+    document.getElementById(screenID).classList.add("active");
+
+}
+
+
+/* =====================================
+   END GAME
+===================================== */
+
+</script>
+
+</body>
+</html>
